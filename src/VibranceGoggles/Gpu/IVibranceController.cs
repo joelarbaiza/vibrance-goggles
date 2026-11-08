@@ -12,6 +12,12 @@ namespace VibranceGoggles.Gpu
         /// <summary>Highest vibrance the driver accepts.</summary>
         int MaxVibrance { get; }
 
+        /// <summary>Highest vibrance with "Remove limits" on (same as <see cref="MaxVibrance"/> if not supported).</summary>
+        int UnlimitedMax { get; }
+
+        /// <summary>Allow values up to <see cref="UnlimitedMax"/> instead of <see cref="MaxVibrance"/>.</summary>
+        bool RemoveLimits { get; set; }
+
         int GetVibrance();
 
         void SetVibrance(int percent);

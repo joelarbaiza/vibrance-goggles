@@ -33,6 +33,9 @@ namespace VibranceGoggles
         public bool OnlyWhenFocused { get; set; } = true;
         public bool StartWithWindows { get; set; }
 
+        /// <summary>Let sliders go past 200 % (up to 420 % on Intel), like Color-Goggles' "Remove limits".</summary>
+        public bool RemoveLimits { get; set; }
+
 
         /// <summary>Toggle hotkey as a <see cref="Keys"/> value (key code + modifiers). 0 = none.</summary>
         public int Hotkey { get; set; } = (int)(Keys.Control | Keys.Alt | Keys.V);

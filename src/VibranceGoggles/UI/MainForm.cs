@@ -24,7 +24,7 @@ namespace VibranceGoggles.UI
         private readonly VibranceSlider _gameSlider;
         private readonly ListView _gameList;
         private readonly Button _removeButton;
-        private readonly CheckBox _chkEnabled, _chkFocused, _chkStartup;
+        private readonly CheckBox _chkEnabled, _chkFocused, _chkStartup, _chkLimits;
         private readonly HotkeyBox _hotkeyBox;
         private readonly Label _hotkeyStatus;
         private readonly Label _status;
@@ -50,65 +50,75 @@ namespace VibranceGoggles.UI
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
             StartPosition = FormStartPosition.Manual; // We center it ourselves, every time it is shown.
-            Padding = new Padding(Dpi.Px(10));
+            Padding = new Padding(Dpi.Px(6));
             Font = SystemFonts.MessageBoxFont;
+            var tips = new ToolTip { AutoPopDelay = 15000 };
 
-            var root = new TableLayoutPanel { ColumnCount = 1, AutoSize = true };
-            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Dpi.Px(430)));
+            // Two columns, like Color-Goggles: vibrance + games on the left, options on the right.
+            var root = new TableLayoutPanel { ColumnCount = 2, AutoSize = true };
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Dpi.Px(300)));
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Dpi.Px(205)));
 
             // --- Graphics adapter -----------------------------------------------------------------
             var gpuLabel = new Label
             {
                 AutoSize = true,
-                MaximumSize = new Size(Dpi.Px(420), 0),
-                Margin = new Padding(3, 0, 3, 8),
+                MaximumSize = new Size(Dpi.Px(500), 0),
+                Margin = new Padding(3, 0, 3, 4),
                 Text = gpu.HasGpu ? $"{S.Graphics}: {gpu.Description}" : S.NoGpu,
                 Tag = gpu.HasGpu ? Theme.Subtle : Theme.Error,
             };
-            root.Controls.Add(gpuLabel);
+            root.Controls.Add(gpuLabel, 0, 0);
+            root.SetColumnSpan(gpuLabel, 2);
 
             // --- Desktop ------------------------------------------------------------------------------
             _desktopSlider = new VibranceSlider { Dock = DockStyle.Fill };
-            root.Controls.Add(Group(S.Desktop, _desktopSlider));
 
             // --- Games --------------------------------------------------------------------------------
             _gameList = new ListView
             {
                 View = View.Details, FullRowSelect = true, HideSelection = false, MultiSelect = false,
-                HeaderStyle = ColumnHeaderStyle.Nonclickable, Height = Dpi.Px(130), Dock = DockStyle.Fill,
+                HeaderStyle = ColumnHeaderStyle.Nonclickable, Height = Dpi.Px(100), Dock = DockStyle.Fill,
                 CheckBoxes = true, OwnerDraw = true, // Owner draw only to color the header in dark mode.
             };
-            _gameList.Columns.Add(S.Game, Dpi.Px(290));
-            _gameList.Columns.Add(S.Vibrance, Dpi.Px(90), HorizontalAlignment.Right);
+            _gameList.Columns.Add(S.Game, Dpi.Px(190));
+            _gameList.Columns.Add(S.Vibrance, Dpi.Px(80), HorizontalAlignment.Right);
             _gameList.DrawColumnHeader += DrawListHeader;
             // Columns always fill the list, so no unpainted (white) header area is left on the right.
             _gameList.ClientSizeChanged += (s, e) =>
-                _gameList.Columns[0].Width = Math.Max(Dpi.Px(120), _gameList.ClientSize.Width - _gameList.Columns[1].Width);
+                _gameList.Columns[0].Width = Math.Max(Dpi.Px(100), _gameList.ClientSize.Width - _gameList.Columns[1].Width);
             // Rows are painted with theme colors: the default hover highlight is light with dark text,
             // which is unreadable in dark mode.
             _gameList.DrawItem += (s, e) => { };
             _gameList.DrawSubItem += DrawGameCell;
             _gameList.MouseMove += (s, e) => SetHoverRow(_gameList.GetItemAt(e.X, e.Y));
             _gameList.MouseLeave += (s, e) => SetHoverRow(null);
-            var gamesHint = new Label { Text = S.GamesHint, AutoSize = true, Tag = Theme.Subtle, Margin = new Padding(3, 2, 3, 0) };
+            tips.SetToolTip(_gameList, S.GamesHint);
 
-            var addButton = new Button { Text = S.Add, AutoSize = true };
-            _removeButton = new Button { Text = S.Remove, AutoSize = true, Enabled = false };
-            var gameButtons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 4) };
+            var addButton = new Button { Text = S.Add, AutoSize = true, Margin = new Padding(0, 0, 4, 0) };
+            _removeButton = new Button { Text = S.Remove, AutoSize = true, Enabled = false, Margin = new Padding(0) };
+            var gameButtons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 4, 0, 2), WrapContents = false };
             gameButtons.Controls.Add(addButton);
             gameButtons.Controls.Add(_removeButton);
 
             _gameSlider = new VibranceSlider { Dock = DockStyle.Fill, Enabled = false };
-            var gamesPanel = Stack(_gameList, gamesHint, gameButtons,
-                new Label { Text = S.SelectedGame, AutoSize = true, Margin = new Padding(3, 4, 3, 0) }, _gameSlider);
-            root.Controls.Add(Group(S.Games, gamesPanel));
+            tips.SetToolTip(_gameSlider, S.SelectedGame);
+
+            var left = Stack(
+                Group(S.Desktop, _desktopSlider),
+                Group(S.Games, Stack(_gameList, gameButtons, _gameSlider)));
+            left.Dock = DockStyle.Fill;
+            root.Controls.Add(left, 0, 1);
 
             // --- Options ------------------------------------------------------------------------------
-            _chkEnabled = new CheckBox { Text = S.Enabled, AutoSize = true };
-            _chkFocused = new CheckBox { Text = S.OnlyFocused, AutoSize = true };
-            _chkStartup = new CheckBox { Text = S.StartWithWindows, AutoSize = true };
+            int optionWidth = Dpi.Px(185);
+            _chkEnabled = WrapCheck(S.Enabled, optionWidth);
+            _chkFocused = WrapCheck(S.OnlyFocused, optionWidth);
+            _chkStartup = WrapCheck(S.StartWithWindows, optionWidth);
+            _chkLimits = WrapCheck(S.RemoveLimits, optionWidth); _chkLimits.Enabled = gpu.CanRemoveLimits;
+            tips.SetToolTip(_chkLimits, S.RemoveLimitsTip);
 
-            var languageBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = Dpi.Px(200) };
+            var languageBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
             languageBox.Items.Add(S.LanguageAuto);
             languageBox.Items.AddRange(S.NativeNames);
             int langIndex = Array.IndexOf(S.Codes, _settings.Language ?? "");
@@ -120,37 +130,35 @@ namespace VibranceGoggles.UI
                 RestartRequested = true; // Rebuild the UI in the new language.
                 ExitApp();
             };
-            var languageRow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 6, 0, 0) };
-            languageRow.Controls.Add(new Label { Text = S.Language + ":", AutoSize = true, Margin = new Padding(3, 6, 3, 0) });
-            languageRow.Controls.Add(languageBox);
 
-            _hotkeyBox = new HotkeyBox { Width = Dpi.Px(170) };
-            _hotkeyStatus = new Label { AutoSize = true, Tag = Theme.Subtle, Text = S.HotkeyHint };
-            var hotkeyRow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, 6, 0, 0) };
-            hotkeyRow.Controls.Add(new Label { Text = S.Hotkey + ":", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 6, 3, 0) });
-            hotkeyRow.Controls.Add(_hotkeyBox);
+            _hotkeyBox = new HotkeyBox { Dock = DockStyle.Fill };
+            tips.SetToolTip(_hotkeyBox, S.HotkeyHint);
+            // Only shown when the hotkey is taken by another program.
+            _hotkeyStatus = new Label { AutoSize = true, MaximumSize = new Size(optionWidth, 0), Tag = Theme.Error, Text = S.HotkeyBusy, Visible = false };
 
-            root.Controls.Add(Group(S.Options,
-                Stack(_chkEnabled, _chkFocused, _chkStartup, hotkeyRow, _hotkeyStatus, languageRow)));
+            root.Controls.Add(Group(S.Options, Stack(
+                _chkEnabled, _chkFocused, _chkStartup, _chkLimits,
+                Caption(S.Hotkey), _hotkeyBox, _hotkeyStatus,
+                Caption(S.Language), languageBox)), 1, 1);
 
-            // --- Status -------------------------------------------------------------------------------
-            _status = new Label { AutoSize = true, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Margin = new Padding(3, 6, 3, 0), Font = new Font(Font, FontStyle.Bold) };
-            root.Controls.Add(_status);
-
-            // --- Footer: repo link + version --------------------------------------------------------
-            var star = new LinkLabel { Text = S.Star, AutoSize = true, Anchor = AnchorStyles.Left, LinkBehavior = LinkBehavior.HoverUnderline };
+            // --- Footer: status, repo link, version -------------------------------------------------
+            _status = new Label { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 0, 3, 0), Font = new Font(Font, FontStyle.Bold) };
+            var star = new LinkLabel { Text = S.Star, AutoSize = true, Anchor = AnchorStyles.Right, LinkBehavior = LinkBehavior.HoverUnderline, Margin = new Padding(3, 0, 0, 0) };
             star.LinkClicked += (s, e) => OpenRepo();
             var version = new Label
             {
-                Text = $"v{Application.ProductVersion.Split('+')[0]} · @joelarbaiza",
-                AutoSize = true, Anchor = AnchorStyles.Right, Tag = Theme.Subtle,
+                Text = $"· v{Application.ProductVersion.Split('+')[0]} · @joelarbaiza",
+                AutoSize = true, Anchor = AnchorStyles.Right, Tag = Theme.Subtle, Margin = new Padding(0, 0, 3, 0),
             };
-            var footer = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, Dpi.Px(8), 0, 0) };
-            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            footer.Controls.Add(star, 0, 0);
-            footer.Controls.Add(version, 1, 0);
-            root.Controls.Add(footer);
+            var footer = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, Dpi.Px(2), 0, 0) };
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            footer.Controls.Add(_status, 0, 0);
+            footer.Controls.Add(star, 1, 0);
+            footer.Controls.Add(version, 2, 0);
+            root.Controls.Add(footer, 0, 2);
+            root.SetColumnSpan(footer, 2);
 
             Controls.Add(root);
             ResumeLayout(true);
@@ -189,6 +197,17 @@ namespace VibranceGoggles.UI
                 _settings.StartWithWindows = _chkStartup.Checked;
                 _settings.Save();
                 ApplyAutostart();
+            };
+
+            _chkLimits.CheckedChanged += (s, e) =>
+            {
+                if (_loading) return;
+                _settings.RemoveLimits = _chkLimits.Checked;
+                _loading = true;
+                ApplyRange(); // Unchecking brings values above the normal maximum back down.
+                OnGameSelected();
+                _loading = false;
+                SaveAndRefresh();
             };
 
             _hotkeyBox.HotkeyChanged += (s, e) => { _settings.Hotkey = (int)_hotkeyBox.Hotkey; _settings.Save(); RegisterToggleHotkey(); };
@@ -270,6 +289,7 @@ namespace VibranceGoggles.UI
             _chkEnabled.Checked = _settings.Enabled;
             _chkFocused.Checked = _settings.OnlyWhenFocused;
             _chkStartup.Checked = _settings.StartWithWindows;
+            _chkLimits.Checked = _settings.RemoveLimits && _gpu.CanRemoveLimits;
 
             _hotkeyBox.Hotkey = (Keys)_settings.Hotkey;
 
@@ -281,6 +301,7 @@ namespace VibranceGoggles.UI
 
         private void ApplyRange()
         {
+            _gpu.RemoveLimits = _settings.RemoveLimits && _gpu.CanRemoveLimits;
             int max = _gpu.MaxVibrance;
             _desktopSlider.Maximum = max;
             _gameSlider.Maximum = max;
@@ -557,9 +578,7 @@ namespace VibranceGoggles.UI
                 ok = RegisterHotKey(Handle, HotkeyId, mods, (uint)(keys & Keys.KeyCode));
             }
 
-            _hotkeyStatus.Text = ok ? S.HotkeyHint : S.HotkeyBusy;
-            _hotkeyStatus.Tag = ok ? Theme.Subtle : Theme.Error;
-            Theme.Style(_hotkeyStatus);
+            _hotkeyStatus.Visible = !ok;
             UpdateToggleTexts();
         }
 
@@ -570,12 +589,27 @@ namespace VibranceGoggles.UI
             var box = new GroupBox
             {
                 Text = title, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Dock = DockStyle.Fill, Padding = new Padding(8, 6, 8, 8), Margin = new Padding(0, 0, 0, 8),
+                Dock = DockStyle.Fill, Padding = new Padding(6, 3, 6, 6), Margin = new Padding(0, 0, 4, 4),
             };
             content.Dock = DockStyle.Fill;
             box.Controls.Add(content);
             return box;
         }
+
+        /// <summary>Check box whose text wraps onto more lines instead of being cut (long translations).</summary>
+        private static CheckBox WrapCheck(string text, int width)
+        {
+            int glyph = Dpi.Px(20);
+            Size size = TextRenderer.MeasureText(text, SystemFonts.MessageBoxFont, new Size(width - glyph, 0), TextFormatFlags.WordBreak);
+            return new CheckBox
+            {
+                Text = text, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, CheckAlign = ContentAlignment.MiddleLeft,
+                Size = new Size(width, Math.Max(Dpi.Px(22), size.Height + Dpi.Px(6))),
+            };
+        }
+
+        private static Label Caption(string text) =>
+            new Label { Text = text + ":", AutoSize = true, Margin = new Padding(3, 6, 3, 1) };
 
         private static TableLayoutPanel Stack(params Control[] controls)
         {

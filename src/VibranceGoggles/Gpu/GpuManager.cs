@@ -24,7 +24,17 @@ namespace VibranceGoggles.Gpu
 
         public string Description => HasGpu ? string.Join(" + ", _controllers.Select(c => c.AdapterName)) : null;
 
-        public int MaxVibrance => HasGpu ? _controllers.Min(c => c.MaxVibrance) : 200;
+        public int MaxVibrance => HasGpu ? _controllers.Min(c => RemoveLimits ? c.UnlimitedMax : c.MaxVibrance) : 200;
+
+        /// <summary>True if at least one driver can go past its normal maximum.</summary>
+        public bool CanRemoveLimits => _controllers.Any(c => c.UnlimitedMax > c.MaxVibrance);
+
+        public bool RemoveLimits
+        {
+            get => _removeLimits;
+            set { _removeLimits = value; foreach (var c in _controllers) c.RemoveLimits = value; }
+        }
+        private bool _removeLimits;
 
         public int GetVibrance()
         {

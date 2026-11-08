@@ -72,6 +72,8 @@ namespace VibranceGoggles
         public static string Star => T(nameof(Star));
         public static string GamesHint => T(nameof(GamesHint));
         public static string StartupBlocked => T(nameof(StartupBlocked));
+        public static string RemoveLimits => T(nameof(RemoveLimits));
+        public static string RemoveLimitsTip => T(nameof(RemoveLimitsTip));
 
         // Column order = Codes: en, es, pt, fr, de, it, ru, uk, pl, tr, zh, ja, ko
         private static readonly Dictionary<string, string[]> Table = new Dictionary<string, string[]>
@@ -172,6 +174,23 @@ namespace VibranceGoggles
                 "Windows에서 이 앱의 시작 프로그램이 꺼져 있습니다. 설정 → 앱 → 시작 프로그램에서 켜세요.",
             },
             [nameof(GamesHint)] = new[] { "Uncheck a game to pause it", "Desmarca un juego para pausarlo", "Desmarque um jogo para pausá-lo", "Décochez un jeu pour le mettre en pause", "Haken entfernen, um ein Spiel zu pausieren", "Deseleziona un gioco per sospenderlo", "Снимите флажок, чтобы приостановить игру", "Зніміть позначку, щоб призупинити гру", "Odznacz grę, aby ją wstrzymać", "Duraklatmak için oyunun işaretini kaldırın", "取消勾选可暂停该游戏", "チェックを外すとそのゲームを一時停止", "체크를 해제하면 해당 게임을 일시 중지합니다" },
+            [nameof(RemoveLimits)] = new[] { "Remove limits", "Quitar límites", "Remover limites", "Supprimer les limites", "Grenzen aufheben", "Rimuovi limiti", "Снять ограничения", "Зняти обмеження", "Usuń limity", "Sınırları kaldır", "解除限制", "制限を解除", "제한 해제" },
+            [nameof(RemoveLimitsTip)] = new[]
+            {
+                "Allows up to 420 %. Above 200 % some Intel drivers wrap around and the colors may look wrong.",
+                "Permite hasta 420 %. Por encima de 200 % algunos drivers Intel dan la vuelta y los colores pueden verse mal.",
+                "Permite até 420 %. Acima de 200 % alguns drivers Intel dão a volta e as cores podem ficar estranhas.",
+                "Autorise jusqu'à 420 %. Au-delà de 200 %, certains pilotes Intel repartent de zéro et les couleurs peuvent sembler incorrectes.",
+                "Erlaubt bis zu 420 %. Über 200 % springen manche Intel-Treiber zurück und die Farben können falsch aussehen.",
+                "Consente fino al 420 %. Oltre il 200 % alcuni driver Intel ricominciano da capo e i colori possono sembrare sbagliati.",
+                "Позволяет до 420 %. Выше 200 % некоторые драйверы Intel сбрасывают значение, и цвета могут выглядеть неправильно.",
+                "Дозволяє до 420 %. Понад 200 % деякі драйвери Intel скидають значення, і кольори можуть виглядати неправильно.",
+                "Pozwala do 420 %. Powyżej 200 % niektóre sterowniki Intel przekręcają wartość i kolory mogą wyglądać źle.",
+                "%420'ye kadar izin verir. %200'ün üzerinde bazı Intel sürücüleri başa döner ve renkler yanlış görünebilir.",
+                "最高可达 420 %。超过 200 % 时，部分 Intel 驱动会回绕，颜色可能显示异常。",
+                "最大 420 % まで設定できます。200 % を超えると一部の Intel ドライバーでは値が一周し、色がおかしく見えることがあります。",
+                "최대 420 %까지 허용합니다. 200 %를 넘으면 일부 Intel 드라이버에서 값이 되돌아가 색이 이상하게 보일 수 있습니다.",
+            },
         };
 
         /// <summary>Catches a missing translation at startup in Debug builds.</summary>

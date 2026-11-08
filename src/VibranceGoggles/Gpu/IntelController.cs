@@ -32,8 +32,11 @@ namespace VibranceGoggles.Gpu
         private readonly int _min;
 
         public string AdapterName { get; }
-        // Values above the driver's fMax wrap around (they are stored in a signed byte), so never exceed it.
+        // The driver reports fMax = +100 (200 %). Like Color-Goggles' "Remove limits", the user may go up to
+        // +320: the driver accepts it, but reads it back wrapped (offset - 256), and how it looks depends on the driver.
         public int MaxVibrance { get; }
+        public int UnlimitedMax => Normal + 320;
+        public bool RemoveLimits { get; set; }
 
         private IntelController(Assembly interop)
         {
@@ -86,7 +89,7 @@ namespace VibranceGoggles.Gpu
 
         public void SetVibrance(int percent)
         {
-            int value = Math.Max(_min, Math.Min(MaxVibrance, percent)) - Normal;
+            int value = Math.Max(_min, Math.Min(RemoveLimits ? UnlimitedMax : MaxVibrance, percent)) - Normal;
 
             ReadSaturation(out object devices, out uint[] targets);
             _devicesType.GetField("Command").SetValue(devices, Enum.Parse(_commandType, "CHANGE_DEVICE_COLOR"));

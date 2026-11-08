@@ -20,6 +20,9 @@ namespace VibranceGoggles.Gpu
 
         public string AdapterName { get; }
         public int MaxVibrance { get; }
+        // ADL rejects values outside the range it reports, so there is nothing to unlock.
+        public int UnlimitedMax => MaxVibrance;
+        public bool RemoveLimits { get; set; }
 
         private struct Target
         {

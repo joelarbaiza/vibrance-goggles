@@ -30,7 +30,7 @@ namespace VibranceGoggles.UI
             {
                 Minimum = 0, Maximum = 200, Value = Normal,
                 TickStyle = TickStyle.None, SmallChange = 1, LargeChange = 10,
-                Dock = DockStyle.Fill, AutoSize = false, Height = Dpi.Px(30),
+                Dock = DockStyle.Fill, AutoSize = false, Height = Dpi.Px(26),
             };
             _number = new NumericUpDown
             {
