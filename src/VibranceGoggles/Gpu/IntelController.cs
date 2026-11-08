@@ -33,7 +33,8 @@ namespace VibranceGoggles.Gpu
 
         public string AdapterName { get; }
         // The driver reports fMax = +100 (200 %). Like Color-Goggles' "Remove limits", the user may go up to
-        // +320: the driver accepts it, but reads it back wrapped (offset - 256), and how it looks depends on the driver.
+        // +320: the driver reads it back wrapped (offset - 256), but the screen does get more saturated
+        // (checked on UHD 630 at 420 %). Other drivers may behave differently, hence the opt-in.
         public int MaxVibrance { get; }
         public int UnlimitedMax => Normal + 320;
         public bool RemoveLimits { get; set; }
