@@ -27,7 +27,6 @@ namespace VibranceGoggles.UI
         private readonly CheckBox _chkEnabled, _chkFocused, _chkStartup, _chkLimits;
         private readonly HotkeyBox _hotkeyBox;
         private readonly Label _hotkeyStatus;
-        private readonly Label _status;
 
         private bool _loading;
         private bool _exiting;
@@ -141,22 +140,19 @@ namespace VibranceGoggles.UI
                 Caption(S.Hotkey), _hotkeyBox, _hotkeyStatus,
                 Caption(S.Language), languageBox)), 1, 1);
 
-            // --- Footer: status, repo link, version -------------------------------------------------
-            _status = new Label { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 0, 3, 0), Font = new Font(Font, FontStyle.Bold) };
-            var star = new LinkLabel { Text = S.Star, AutoSize = true, Anchor = AnchorStyles.Right, LinkBehavior = LinkBehavior.HoverUnderline, Margin = new Padding(3, 0, 0, 0) };
+            // --- Footer: repo link, version (the live status is in the tray icon tooltip) -------------------------------------------------
+            var star = new LinkLabel { Text = S.Star, AutoSize = true, Anchor = AnchorStyles.Left, LinkBehavior = LinkBehavior.HoverUnderline, Margin = new Padding(3, 0, 3, 0) };
             star.LinkClicked += (s, e) => OpenRepo();
             var version = new Label
             {
-                Text = $"· v{Application.ProductVersion.Split('+')[0]} · @joelarbaiza",
+                Text = $"v{Application.ProductVersion.Split('+')[0]} · @joelarbaiza",
                 AutoSize = true, Anchor = AnchorStyles.Right, Tag = Theme.Subtle, Margin = new Padding(0, 0, 3, 0),
             };
-            var footer = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, Dpi.Px(2), 0, 0) };
+            var footer = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill, Margin = new Padding(0, Dpi.Px(2), 0, 0) };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            footer.Controls.Add(_status, 0, 0);
-            footer.Controls.Add(star, 1, 0);
-            footer.Controls.Add(version, 2, 0);
+            footer.Controls.Add(star, 0, 0);
+            footer.Controls.Add(version, 1, 0);
             root.Controls.Add(footer, 0, 2);
             root.SetColumnSpan(footer, 2);
 
@@ -341,7 +337,6 @@ namespace VibranceGoggles.UI
             else if (_engine.ActiveGame != null) text = $"▶ {_engine.ActiveGame.Process} · {_engine.ActiveGame.Vibrance} %";
             else text = $"{S.StatusDesktop} · {_settings.DesktopVibrance} %";
 
-            _status.Text = text;
             string tip = $"{S.AppName} — {text}";
             _tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;
         }
