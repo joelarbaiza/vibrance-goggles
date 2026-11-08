@@ -26,6 +26,12 @@ Windows 10 · Windows 11 · Intel HD / UHD / Iris · AMD Radeon (Vega, RDNA)
 
 <sub>The app follows your Windows theme automatically.</sub>
 
+**Before and after** (Intel UHD 630):
+
+<img src="docs/screenshots/valorant.jpg" width="810" alt="Valorant before and after Vibrance Goggles">
+
+<img src="docs/screenshots/deadlock.jpg" width="810" alt="Deadlock before and after Vibrance Goggles">
+
 </div>
 
 ---
