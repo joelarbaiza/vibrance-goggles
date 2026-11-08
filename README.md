@@ -9,6 +9,8 @@ Boost color saturation automatically when your game is in focus, and go back to 
 
 Windows 10 · Windows 11 · Intel HD / UHD / Iris · AMD Radeon (Vega, RDNA)
 
+<a href="https://apps.microsoft.com/detail/9P8Q7TVDRF57?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get it from Microsoft Store"></a>
+
 [**Download the latest release**](https://github.com/joelarbaiza/vibrance-goggles/releases/latest) · [Español](#español)
 
 <table>
@@ -50,6 +52,10 @@ Vibrance Goggles never touches the game process. It only changes the display col
 
 ## Install
 
+**Recommended: [Microsoft Store](https://apps.microsoft.com/detail/9P8Q7TVDRF57).** The Store version is signed by Microsoft, so there is no SmartScreen warning, and it updates automatically.
+
+Or install it from GitHub:
+
 1. Download **`VibranceGoggles-x.y.z.msi`** from [Releases](https://github.com/joelarbaiza/vibrance-goggles/releases/latest) and run it. It installs for your user only (no admin prompt), adds a Start menu shortcut and opens the app.
    Prefer no installer? Download `VibranceGoggles-x.y.z-portable.zip`, extract it anywhere and run `VibranceGoggles.exe`.
 2. Click **Add game…**, pick your game from the list of open programs (or type its `.exe` name) and set its vibrance.
@@ -60,7 +66,7 @@ Requirements: Windows 10 (1903 or newer) or Windows 11, 64-bit, and the official
 
 ### "Windows protected your PC"
 
-The first time you run the installer, Microsoft Defender SmartScreen may show **"Windows protected your PC"**. This appears for new apps that are not code-signed yet and have few downloads. It does not mean a virus was found.
+This only applies to the `.msi` and `.zip` from GitHub; the [Microsoft Store](https://apps.microsoft.com/detail/9P8Q7TVDRF57) version does not show it. The first time you run the installer, Microsoft Defender SmartScreen may show **"Windows protected your PC"**. This appears for new apps that are not code-signed yet and have few downloads. It does not mean a virus was found.
 
 1. Click **More info**.
 2. Click **Run anyway**.
@@ -135,6 +141,6 @@ Inspired by [Color-Goggles](https://github.com/daniele-salvagni/color-goggles) b
 - Modo oscuro automático, igual que Windows; el icono de la ventana y de la bandeja también cambia entre su versión oscura y clara.
 - 13 idiomas; usa el de tu Windows o elígelo en Opciones.
 
-**Instalación:** descarga el instalador `.msi` de [Releases](https://github.com/joelarbaiza/vibrance-goggles/releases/latest) y ejecútalo (no pide permisos de administrador). También hay una versión portable en `.zip`. Luego pulsa **Agregar juego…**, elige el juego y ajusta su saturación.
+**Instalación:** lo más fácil es instalarlo desde la [Microsoft Store](https://apps.microsoft.com/detail/9P8Q7TVDRF57): está firmado por Microsoft, no muestra el aviso de SmartScreen y se actualiza solo. También puedes descargar el instalador `.msi` de [Releases](https://github.com/joelarbaiza/vibrance-goggles/releases/latest) y ejecutarlo (no pide permisos de administrador), o usar la versión portable en `.zip`. Luego pulsa **Agregar juego…**, elige el juego y ajusta su saturación.
 
-**Si aparece "Windows protegió su PC":** es el filtro SmartScreen de Microsoft Defender, que avisa con programas nuevos que todavía no están firmados digitalmente; no significa que tenga un virus. Haz clic en **Más información** y luego en **Ejecutar de todas formas**. Solo pasa la primera vez. Cada versión se compila de forma pública con GitHub Actions a partir de este código; por ahora no está firmada digitalmente.
+**Si aparece "Windows protegió su PC"** (solo con el `.msi` o `.zip` de GitHub): es el filtro SmartScreen de Microsoft Defender, que avisa con programas nuevos que todavía no están firmados digitalmente; no significa que tenga un virus. Haz clic en **Más información** y luego en **Ejecutar de todas formas**. Solo pasa la primera vez. Cada versión se compila de forma pública con GitHub Actions a partir de este código; por ahora no está firmada digitalmente.
