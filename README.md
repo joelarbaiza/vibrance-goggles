@@ -38,6 +38,8 @@ Vibrance Goggles fills that gap:
 - 🖥️ **Normal colors on the desktop**: it switches back as soon as you alt-tab.
 - ✅ **Pause a game without removing it**: just uncheck it in the list.
 - ↺ **One-click reset** to normal colors (100 %) on every slider.
+- 🔥 **Remove limits**: go past 200 % up to 420 % for even stronger colors, like Color-Goggles.
+- 🪟 **Compact window** that always opens centered on your screen.
 - 🌙 **Dark mode** that follows Windows automatically, even while the app is open. The window and tray icon switch between a dark and a light variant too.
 - ⌨️ **Custom hotkey**: toggle vibrance on and off from inside the game (default `Ctrl + Alt + V`).
 - 🚀 **Start with Windows**, minimized to the tray.
@@ -87,7 +89,9 @@ If no supported graphics are found, the window says so and details are written t
 
 ## Vibrance scale
 
-`100 %` = normal colors · `0 %` = grayscale · `200 %` = double saturation (the maximum the drivers accept).
+`100 %` = normal colors · `0 %` = grayscale · `200 %` = double saturation (the normal maximum).
+
+Turn on **Remove limits** in Options to go up to `420 %`. Intel drivers accept these values and the colors get even stronger; if they ever look wrong on your graphics, just turn it off again. On AMD the driver's own maximum applies.
 
 ## Build from source
 
@@ -138,6 +142,8 @@ Inspired by [Color-Goggles](https://github.com/daniele-salvagni/color-goggles) b
 - La ventana siempre se abre centrada.
 - Activa o desactiva cada juego con su casilla, sin quitarlo de la lista.
 - Botón ↺ para volver al 100% en cada barra.
+- **Quitar límites**: permite pasar de 200 % hasta 420 % para colores aún más vivos, como en Color-Goggles.
+- Ventana compacta, como la del original.
 - Modo oscuro automático, igual que Windows; el icono de la ventana y de la bandeja también cambia entre su versión oscura y clara.
 - 13 idiomas; usa el de tu Windows o elígelo en Opciones.
 
